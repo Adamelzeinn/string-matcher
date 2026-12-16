@@ -1,0 +1,1123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>String Setup Finder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,700;6..96,800;6..96,900&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    color-scheme: light;
+    /* club racing green — deep and saturated, the colour of the wordmark */
+    --forest:#06341c;
+    --forest-2:#0d4a2a;
+    --cream:#f3eddd;
+    --ivory:#fbf8ef;
+    --navy:#0f1d3a;
+    --gold:#8a6420;
+    --gold-soft:#c9a961;
+    --gold-faint:#e6d6b0;
+    --ball:#d9e35a;
+    --ink:#0f1a13;
+    --muted:#4a4636;
+    /* Didone display face for headings, a sturdy book serif for reading */
+    --display:"Bodoni Moda","Didot","Bodoni 72",Georgia,serif;
+    --serif:"Libre Caslon Text",Baskerville,Georgia,"Times New Roman",serif;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    background:#9fbdd3;
+    color:var(--ink);
+    font-family:var(--serif);
+    font-size:17px;
+    font-weight:700;
+    line-height:1.6;
+    /* Keep full-height lining figures so the numbers sit level with the capitals. */
+    font-variant-numeric:lining-nums;
+    font-feature-settings:"lnum" 1;
+    padding:44px 18px 60px;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:600px;margin:0 auto;position:relative;z-index:1}
+
+  /* ---------- club lawn backdrop ----------
+     A fixed scene behind everything: a hazy summer sky, a distant tree line,
+     the clipped club hedge, then a striped grass court running away from you.
+     Colours are kept soft and slightly desaturated so the ivory cards stay
+     the brightest thing on the page. */
+  .scene{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+  .sky{
+    position:absolute;inset:0;
+    background:
+      /* pale glow behind the crest, like light coming through high haze */
+      radial-gradient(ellipse 60% 34% at 50% 6%, rgba(245,243,234,.8), rgba(245,243,234,0) 70%),
+      /* drifting fair-weather clouds */
+      radial-gradient(ellipse 15% 4.5% at 14% 20%, rgba(255,255,255,.75), rgba(255,255,255,0) 70%),
+      radial-gradient(ellipse 10% 3.5% at 21% 17.5%, rgba(255,255,255,.65), rgba(255,255,255,0) 70%),
+      radial-gradient(ellipse 18% 5% at 84% 30%, rgba(255,255,255,.7), rgba(255,255,255,0) 70%),
+      radial-gradient(ellipse 9% 3% at 77% 27.5%, rgba(255,255,255,.6), rgba(255,255,255,0) 70%),
+      radial-gradient(ellipse 13% 3.5% at 9% 44%, rgba(255,255,255,.55), rgba(255,255,255,0) 70%),
+      radial-gradient(ellipse 12% 3.5% at 93% 52%, rgba(255,255,255,.5), rgba(255,255,255,0) 70%),
+      /* the sky itself: soft blue overhead, washing to a milky haze at the horizon */
+      linear-gradient(180deg, #6f9dc2 0%, #8bb1cf 26%, #b4cdda 50%, #d3dfdd 66%);
+  }
+  .grounds{
+    position:absolute;left:0;right:0;bottom:0;
+    height:clamp(210px,36vh,400px);
+  }
+  /* distant trees — hazy and blue-green, irregular tops */
+  .trees{
+    position:absolute;left:0;right:0;
+    bottom:calc(100% + clamp(30px,5vh,52px) - 2px);
+    height:clamp(30px,5.5vh,56px);
+    /* three overlapping crowns at unrelated widths so the canopy never visibly repeats */
+    background:
+      radial-gradient(ellipse 50% 100% at 50% 100%, #5d8270 94%, transparent 100%) 0 100%/71px 62% repeat-x,
+      radial-gradient(ellipse 50% 100% at 50% 100%, #6b8f7c 94%, transparent 100%) 23px 100%/113px 86% repeat-x,
+      radial-gradient(ellipse 50% 100% at 50% 100%, #7c9d8a 94%, transparent 100%) 61px 100%/167px 100% repeat-x;
+    opacity:.92;
+  }
+  /* the club hedge — dark, clipped, with a little leafy texture */
+  .hedge{
+    position:absolute;left:0;right:0;bottom:100%;
+    height:clamp(30px,5vh,52px);
+    background:
+      radial-gradient(circle at 30% 40%, rgba(90,140,85,.25) 0 2px, transparent 3px) 0 0/14px 11px,
+      radial-gradient(circle at 70% 70%, rgba(10,30,18,.25) 0 2px, transparent 3px) 0 0/17px 13px,
+      linear-gradient(180deg, #1f4a2b 0%, #143a20 55%, #0d2e18 100%);
+    border-bottom:2px solid rgba(238,240,228,.7);
+  }
+  .hedge::before{
+    content:"";position:absolute;left:0;right:0;bottom:100%;height:5px;
+    background:radial-gradient(ellipse 50% 100% at 50% 100%, #1f4a2b 95%, transparent 100%) 0 100%/18px 5px repeat-x;
+  }
+  .lawn{position:absolute;inset:0;width:100%;height:100%;display:block}
+  /* morning haze settling over the far end of the court */
+  .grounds::after{
+    content:"";position:absolute;inset:0;
+    background:linear-gradient(180deg, rgba(205,222,214,.35) 0%, rgba(205,222,214,0) 40%);
+  }
+
+  /* ---------- crest ---------- */
+  .crest{text-align:center;margin:0 0 40px}
+  .crest svg{display:block;margin:0 auto 20px;width:74px;height:74px}
+  h1{
+    font-family:var(--display);
+    font-size:2.9rem;font-weight:700;line-height:1.05;letter-spacing:-.005em;
+    color:var(--forest);margin:0;
+  }
+  .estd{
+    font-size:.7rem;font-weight:700;text-transform:uppercase;
+    letter-spacing:.3em;color:var(--forest);margin:16px 0 0;
+  }
+
+  /* ---------- card ---------- */
+  .card{
+    background:var(--ivory);
+    border:1px solid var(--forest);
+    border-top:5px solid var(--forest);
+    border-radius:2px;
+    padding:32px 28px;
+    margin-bottom:22px;
+    box-shadow:
+      inset 0 0 0 1px var(--ivory), inset 0 0 0 2px var(--gold-faint),
+      0 2px 3px rgba(6,40,20,.12), 0 18px 44px -14px rgba(6,40,20,.45);
+    position:relative;
+  }
+
+  /* ---------- questions ---------- */
+  .q{margin-bottom:24px}
+  .q:last-of-type{margin-bottom:28px}
+  label{
+    display:block;font-size:1rem;font-weight:700;
+    color:var(--forest);margin:0 0 9px;line-height:1.35;
+  }
+  select,input{
+    width:100%;padding:13px 14px;
+    font-family:var(--serif);font-size:.96rem;font-weight:700;
+    font-variant-numeric:lining-nums;font-feature-settings:"lnum" 1;
+    border:1.5px solid var(--forest-2);border-radius:2px;
+    background:#fffdf7;color:var(--ink);
+    -webkit-appearance:none;appearance:none;
+  }
+  select:focus,input:focus{outline:none;border-color:var(--forest-2);box-shadow:0 0 0 3px rgba(6,52,28,.16)}
+  select{
+    background-image:linear-gradient(45deg,transparent 50%,var(--forest-2) 50%),linear-gradient(135deg,var(--forest-2) 50%,transparent 50%);
+    background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;
+    background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:38px;
+  }
+  input::placeholder{font-weight:400;font-style:italic;color:var(--muted)}
+  .hint{font-size:.86rem;font-style:italic;font-weight:400;color:var(--muted);margin:8px 0 0;line-height:1.5}
+  .skip{
+    font-size:.86rem;font-style:italic;font-weight:400;color:var(--muted);
+    margin:34px 0 22px;padding-top:20px;
+    border-top:1px solid var(--gold-soft);
+  }
+
+  /* ---------- button ---------- */
+  button{
+    width:100%;padding:17px;
+    font-family:var(--serif);font-size:.84rem;font-weight:700;
+    font-variant-numeric:lining-nums;font-feature-settings:"lnum" 1;
+    text-transform:uppercase;letter-spacing:.26em;
+    background:var(--forest);color:#f6f2e6;
+    transition:background .15s;
+    border:0;border-radius:2px;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;gap:12px;
+  }
+  button::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ball);flex:0 0 auto}
+  button:hover{background:var(--forest-2)}
+  button:active{opacity:.9}
+
+  /* ---------- the ticket ---------- */
+  #out{display:none}
+  #out::before{
+    content:"Stringing Ticket";
+    display:block;
+    font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.3em;
+    color:var(--ivory);background:var(--forest);
+    margin:-32px -28px 30px;padding:14px 28px 15px;text-align:center;
+  }
+  #out::after{
+    content:"";display:block;margin:30px -28px -32px;
+    border-top:1px dashed var(--gold-soft);
+  }
+  /* --- the racket setup card: what goes where, drawn --- */
+  .rcard{
+    background:var(--cream);border:1px solid var(--gold-faint);
+    border-radius:2px;padding:18px 18px 16px;
+  }
+  .rgrid{display:flex;align-items:center;gap:20px}
+  .rsvg{width:84px;height:auto;flex:0 0 auto;display:block}
+  .rlabels{flex:1 1 auto;min-width:0}
+  .srow{display:flex;gap:12px;align-items:flex-start}
+  .srow + .srow{margin-top:15px;padding-top:15px;border-top:1px solid var(--gold-faint)}
+  /* the swatch echoes the direction of the strings it stands for */
+  .sw{flex:0 0 auto;width:20px;height:21px;position:relative;margin-top:2px}
+  .sw i{position:absolute;display:block}
+  .sw.m i{left:50%;top:0;bottom:0;width:3px;margin-left:-1.5px;background:#a8873f}
+  .sw.c i{top:50%;left:0;right:0;height:3px;margin-top:-1.5px;background:var(--forest-2)}
+  .skind{
+    display:block;font-size:.62rem;font-weight:700;text-transform:uppercase;
+    letter-spacing:.24em;color:var(--gold);margin-bottom:4px;
+  }
+  .sname{font-family:var(--display);font-size:1.1rem;font-weight:700;line-height:1.25;color:var(--forest);display:block}
+  .sdetail{display:block;font-size:.84rem;font-weight:400;font-style:italic;line-height:1.45;color:var(--muted);margin-top:5px}
+  .rnote{
+    font-size:.8rem;font-style:italic;font-weight:400;line-height:1.5;color:var(--muted);
+    margin:15px 0 0;padding-top:12px;border-top:1px solid var(--gold-faint);
+  }
+
+  /* --- the two callouts --- */
+  .tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+  .tile{
+    background:var(--ivory);border:1px solid var(--forest);border-top:4px solid var(--forest);
+    border-radius:2px;padding:16px 16px 17px;min-width:0;
+  }
+  .tlbl{
+    font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.26em;
+    color:var(--gold);margin:0 0 10px;
+  }
+  .tval{
+    font-family:var(--display);font-size:1.6rem;font-weight:700;line-height:1.14;
+    color:var(--forest);margin:0;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;
+  }
+  .car{width:11px;height:11px;flex:0 0 auto}
+  .car.dn{transform:rotate(180deg)}
+  .tsub{font-size:.86rem;font-weight:400;line-height:1.45;color:var(--muted);margin:9px 0 0}
+  .tprov{
+    font-size:.72rem;font-style:italic;font-weight:400;line-height:1.45;color:var(--muted);
+    margin:11px 0 0;padding-top:10px;border-top:1px solid var(--gold-faint);
+  }
+  .settleline{font-size:.88rem;font-style:italic;font-weight:400;line-height:1.55;color:var(--muted);margin:14px 0 0}
+
+  /* --- flags that never get folded away --- */
+  .flag{
+    font-size:.88rem;font-weight:400;line-height:1.6;color:var(--navy);
+    background:#faf4e4;border-left:2px solid var(--navy);padding:12px 15px;margin:12px 0 0;
+  }
+  .flag b{display:block;font-size:.62rem;text-transform:uppercase;letter-spacing:.22em;margin-bottom:5px;color:var(--navy)}
+  .flag.warn{border-left-color:var(--gold);color:var(--ink)}
+  .flag.warn b{color:var(--gold)}
+  .flag ul{margin:9px 0 0;padding-left:18px}
+  .flag li{margin-bottom:5px;font-size:.84rem}
+  .flag li::marker{color:var(--gold-soft)}
+
+  /* --- why this setup --- */
+  .whybox{margin-top:20px;border-top:1px solid var(--gold-faint)}
+  .whybox summary{
+    list-style:none;cursor:pointer;
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:17px 2px 16px;
+    font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.24em;color:var(--gold);
+  }
+  .whybox summary::-webkit-details-marker{display:none}
+  .whybox summary::after{content:"+";font-size:1.15rem;letter-spacing:0;color:var(--forest);line-height:1}
+  .whybox[open] summary::after{content:"\2013"}
+  .whybox summary:hover{color:var(--forest)}
+  .whybox summary:focus-visible{outline:2px solid var(--forest-2);outline-offset:2px}
+  .whybody{padding:0 2px 6px}
+  .wsent{font-size:.98rem;font-style:italic;font-weight:400;line-height:1.6;color:var(--ink);margin:0}
+  .wlbl{
+    font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.24em;
+    color:var(--gold);margin:22px 0 10px;
+  }
+  .wlist{margin:0;padding-left:19px}
+  .wlist li{font-size:.9rem;font-weight:400;line-height:1.55;color:var(--ink);margin-bottom:8px}
+  .wlist li:last-child{margin-bottom:0}
+  .wlist li::marker{color:var(--gold-soft)}
+  .wp{font-size:.9rem;font-weight:400;line-height:1.6;color:var(--ink);margin:0 0 11px}
+  .wp:last-child{margin-bottom:0}
+  .wp b{color:var(--forest-2)}
+  .srcs{margin:0;padding:0;list-style:none}
+  .srcs li{font-size:.84rem;font-weight:400;line-height:1.5;color:var(--muted);margin-bottom:7px}
+  .srcs a{color:var(--forest-2)}
+
+  /* ---------- about ---------- */
+  .about{text-align:center;margin:40px 0 0}
+  .about a{
+    font-size:.74rem;font-weight:700;text-transform:uppercase;letter-spacing:.24em;
+    color:var(--muted);text-decoration:none;
+    border-bottom:1px solid var(--gold-soft);padding-bottom:3px;
+  }
+  .about a:hover{color:var(--forest)}
+
+  @media (max-width:420px){
+    body{padding:30px 16px 50px;font-size:16.5px}
+    h1{font-size:2.3rem}
+    .card{padding:26px 21px}
+    select,input{font-size:.9rem;padding:12px 12px}
+    select{padding-right:34px}
+    #out::before{margin:-26px -21px 24px;padding:12px 21px 13px;letter-spacing:.22em}
+    #out::after{margin:24px -21px -26px}
+    .tiles{grid-template-columns:1fr}
+    .tval{font-size:1.45rem}
+    .rcard{padding:16px 15px 14px}
+    .rgrid{gap:16px}
+    .rsvg{width:74px}
+    .tile{padding:14px 14px 15px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="crest">
+    <svg viewBox="0 0 80 80" aria-hidden="true" fill="none">
+      <circle cx="40" cy="40" r="38.25" stroke="#a8873f" stroke-width="1"/>
+      <circle cx="40" cy="40" r="33" stroke="#ddcba3" stroke-width=".6"/>
+      <g stroke="#a8873f" stroke-width="1.15" stroke-linecap="round">
+        <g transform="rotate(-23 40 40)">
+          <ellipse cx="40" cy="31" rx="8.4" ry="11.4"/>
+          <path d="M40 42.4V60"/><path d="M36.4 60h7.2"/>
+          <g stroke="#ddcba3" stroke-width=".45">
+            <path d="M36 21.2v19.6M40 19.9v21.2M44 21.2v19.6"/>
+            <path d="M31.9 27h16.2M31.6 31h16.8M31.9 35h16.2"/>
+          </g>
+        </g>
+        <g transform="rotate(23 40 40)">
+          <ellipse cx="40" cy="31" rx="8.4" ry="11.4"/>
+          <path d="M40 42.4V60"/><path d="M36.4 60h7.2"/>
+          <g stroke="#ddcba3" stroke-width=".45">
+            <path d="M36 21.2v19.6M40 19.9v21.2M44 21.2v19.6"/>
+            <path d="M31.9 27h16.2M31.6 31h16.8M31.9 35h16.2"/>
+          </g>
+        </g>
+      </g>
+    </svg>
+    <h1>String Setup Finder</h1>
+    <p class="estd">Racquet Stringing &middot; Est. MMXXVI</p>
+  </header>
+
+  <form id="f" class="card">
+
+    <div class="q">
+      <label for="stroke">Which is closest to how you hit your forehand?</label>
+      <select id="stroke">
+        <option value="mixed" selected>A bit of both, depending on the shot</option>
+        <option value="topspin">I swing fast and brush up the back of the ball — it dips and kicks</option>
+        <option value="flat">I hit through the ball, flat and hard — pace down the line</option>
+        <option value="slice">Mostly slice and chip — I keep it low</option>
+      </select>
+    </div>
+
+    <div class="q">
+      <label for="arm">Does your arm or elbow ever give you trouble?</label>
+      <select id="arm">
+        <option value="none" selected>No, never</option>
+        <option value="sometimes">Now and again</option>
+        <option value="yes">Yes — it's ongoing</option>
+      </select>
+    </div>
+
+    <div class="q">
+      <label for="breaks">How often do you snap a string?</label>
+      <select id="breaks">
+        <option value="rarely" selected>Hardly ever</option>
+        <option value="weeks">Every few weeks</option>
+        <option value="hours">Within a couple of hours of playing</option>
+      </select>
+    </div>
+
+    <div class="q">
+      <label for="climate">Where do you mostly play?</label>
+      <select id="climate">
+        <option value="normal" selected>Nothing extreme</option>
+        <option value="cold">Cold or damp</option>
+        <option value="hot">Hot, or high above sea level</option>
+      </select>
+    </div>
+
+    <div class="q">
+      <label for="priority">If you had to pick one, which matters more to you?</label>
+      <select id="priority">
+        <option value="none" selected>No strong preference</option>
+        <option value="power">Power and comfort &mdash; I want the ball to go</option>
+        <option value="control">Control &mdash; I want to know where it lands</option>
+      </select>
+      <p class="hint">Only used if your other answers pull the tension evenly both ways at once.</p>
+    </div>
+
+    <p class="skip">The rest only if you happen to know. Leave them alone otherwise — you'll still get an answer.</p>
+
+    <div class="q">
+      <label for="pattern">How many strings run down the face of your racket?</label>
+      <select id="pattern">
+        <option value="unknown" selected>I don't know</option>
+        <option value="open">16 — a bit of space between them</option>
+        <option value="dense">18 — packed tight</option>
+      </select>
+      <p class="hint">Count the up-and-down strings at the widest part of the head. It's the one worth getting up to check.</p>
+    </div>
+
+    <div class="q">
+      <label for="weight">Pick the racket up. How does it feel?</label>
+      <select id="weight">
+        <option value="unknown" selected>I don't know</option>
+        <option value="heavy">Heavy in the hand</option>
+        <option value="medium">Somewhere in between</option>
+        <option value="light">Light</option>
+      </select>
+    </div>
+
+    <div class="q">
+      <label for="stiffness">Do you know how stiff the frame is?</label>
+      <select id="stiffness">
+        <option value="unknown" selected>I don't know</option>
+        <option value="stiff">Stiff</option>
+        <option value="medium">Medium</option>
+        <option value="flexible">Flexible</option>
+      </select>
+    </div>
+
+    <div class="q">
+      <label for="current">Any idea what's strung in it now?</label>
+      <select id="current">
+        <option value="unknown" selected>I don't know</option>
+        <option value="poly">Polyester — stiff, usually a solid colour</option>
+        <option value="multi">Multifilament — soft, often white</option>
+        <option value="gut">Natural gut</option>
+        <option value="nylon">Synthetic gut / nylon</option>
+        <option value="hybrid">A mix of two different strings</option>
+      </select>
+    </div>
+
+    <div class="q">
+      <label for="curTension">Do you know what tension it was strung at?</label>
+      <input id="curTension" type="text" placeholder="Leave blank if not">
+    </div>
+
+    <button type="submit">Recommend</button>
+  </form>
+
+  <div id="out" class="card"></div>
+
+</div>
+
+<script>
+/* ================================================================
+   String Setup Finder — the rules, and the engine that applies them.
+
+   Shared by index.html (the tool) and notes.html (the working notes),
+   so there is only ever ONE copy of the logic.
+
+   TWO SOURCE LAYERS, labelled line by line:
+
+     src: "expert"    — one expert player's own judgement.
+     src: "published" — standard stringing guidance, ref'd to SOURCES below.
+     src: "both"      — the expert gave the direction, a guide gives the figure.
+     src: "mine"      — a combining decision neither layer states. Always says so.
+
+   The rule: a figure may be restored from a published guide, but it never
+   gets attributed to the expert, and the app says which layer it came from.
+   RULES.askExpert is what is still genuinely open.
+   ================================================================ */
+
+var SOURCES = {
+  expert: "One expert player",
+  W1: "https://tennisracquets.com/pages/tennis-strings-buying-guide",
+  W2: "https://www.tennis-warehouse.com/learning_center/gear_guides/tennis_string/What_Tension_Do_I_String_My_Tennis_Racquet_At.html",
+  W3: "https://www.ytexstrings.com/pages/string-tension",
+  W4: "https://tenniscompanion.org/tennis-string-gauge/"
+};
+
+/* Appended to every "Why" line so the ticket always states its own layers. */
+var PROVENANCE = " (What goes in the racket is the expert's judgement; the tension and gauge figures are standard stringing guidance.)";
+
+var RULES = {
+
+  source: "One expert player, plus published stringing guides",
+
+  /* ---- STEP 1: setup. First rule that matches wins, top to bottom.
+     Entirely the expert's cascade. One published line is marked inline. ---- */
+  setup: [
+    {
+      id: "arm",
+      src: "expert",
+      plain: "Arm trouble comes first — it overrides how you hit",
+      why1: "Your arm comes first, so nothing stiff goes in the racket at all — and that decision outranks how you hit." + PROVENANCE,
+      when: function (i) { return i.arm === "yes"; },
+      mains:   "Multifilament or natural gut — the mains are where it has the bigger effect. Natural gut if the pain is constant rather than occasional (published guidance).",
+      crosses: "The same multi or gut, or put it in the crosses instead",
+      because: [
+        "No full bed of stiff poly. (the expert)",
+        "Multi or natural gut, in the mains for the bigger effect, or in the crosses. (the expert)",
+        "Natural gut if the arm pain is constant. (published, W1)",
+        "Tension lower than normal, alongside the soft string. (published, W1)"
+      ],
+      alt: "Still want the spin? Poly mains with soft crosses.",
+      hole: null
+    },
+    {
+      id: "breaker",
+      src: "expert",
+      plain: "You're a string breaker and your arm is fine — durability wins",
+      why1: "You're breaking strings within hours and your arm is fine, so durability wins — and it wants to be round and slick, because a shaped string saws through the crosses." + PROVENANCE,
+      when: function (i) { return i.breaks === "hours" && i.arm !== "yes"; },
+      mains:   "Polyester — round and slick, not shaped",
+      crosses: "The same poly, full bed",
+      because: [
+        "Poly, because you're breaking within a few hours of play. (the expert)",
+        "Round and slick rather than shaped — a shaped string cuts through the cross. (the expert)",
+        "Thicker gauge. (the expert)",
+        "Aim for about 2–3 hours of string life. (the expert)"
+      ],
+      altWhen: function (i) { return i.current === "multi"; },
+      alt: "You're on multi — that's the thing to change. Switch to poly."
+    },
+    {
+      id: "topspin",
+      src: "expert",
+      plain: "Topspin game — hybrid, shaped mains for bite",
+      why1: "You swing fast and brush up the back of the ball, so the shaped mains give you the bite and the slick crosses let them snap back." + PROVENANCE,
+      when: function (i) { return i.hit === "topspin"; },
+      mains:   "Shaped poly — 8-sided, for example",
+      crosses: "Soft, round, slick poly",
+      because: [
+        "Hybrid: shaped poly in the mains, soft round slick poly in the crosses. (the expert)"
+      ],
+      alt: "If you like a firm bed: a full bed of shaped stiff poly instead."
+    },
+    {
+      id: "flat",
+      src: "expert",
+      plain: "Flat hitter — keep stiff poly out of the bed",
+      why1: "You hit through the ball rather than around it, so stiff poly stays out and something softer goes in the mains." + PROVENANCE,
+      when: function (i) { return i.hit === "flat"; },
+      mains:   "Multifilament or natural gut",
+      crosses: "Soft, slick, round poly",
+      because: [
+        "No stiff poly for a flat hitter. (the expert)",
+        "Multi or gut in the mains, soft slick round poly in the crosses. (the expert)"
+      ],
+      alt: null
+    },
+    {
+      id: "mixed",
+      src: "expert",
+      plain: "Mixed game — the topspin setup, softened",
+      why1: "Your game is a bit of everything, so it's the topspin setup with the edges taken off." + PROVENANCE,
+      when: function () { return true; },
+      mains:   "Soft poly",
+      crosses: "Soft, round, slick poly",
+      because: [
+        "Mixed game: the topspin setup, softened. (the expert)"
+      ],
+      softenWhen: function (i) { return i.arm === "sometimes"; },
+      soften: "Your arm plays up sometimes, so soft poly in the mains rather than a stiff one. (the expert)",
+      alt: null
+    }
+  ],
+
+  /* ---- STEP 2: tension.
+     DIRECTIONS are the expert's. MAGNITUDES are published guidance.
+     Neither layer says how to combine several at once — see `combine`. ---- */
+  tension: {
+
+    /* Restored from the rules file, but it CANNOT FIRE: it needs the frame's
+       printed range, and the form no longer asks for it. Kept visible rather
+       than quietly dropped. */
+    anchor: {
+      src: "published", ref: "W1, W2",
+      text: "Start at the middle of the frame's printed range for gut, multi or nylon; poly about 2 lbs below the middle, or 5–10% lower.",
+      wired: false,
+      whyNot: "The form doesn't ask for the frame's printed range, so there's nothing to take a middle of. Every figure below is therefore relative to the player's current tension, not absolute."
+    },
+
+    /* This is the restored line that makes numbers possible at all. */
+    step: {
+      src: "published", ref: "W1",
+      lbs: [2, 3],
+      text: "Adjust in 2–3 lb steps."
+    },
+
+    /* Restored as data. Not rendered: the ticket shows one tension, not a
+       separate figure per string. */
+    hybridOffset: {
+      src: "published", ref: "W1",
+      pct: 0.05,
+      text: "On a hybrid, the poly goes about 5% looser than the softer string.",
+      wired: false,
+      whyNot: "The ticket quotes one tension rather than one per string, so this has nothing to apply to yet."
+    },
+
+    /* Restored. Cannot fire — needs the frame's printed maximum. */
+    cap: {
+      src: "published", ref: "W1",
+      text: "Never above the frame's printed maximum — that's the warranty.",
+      wired: false,
+      whyNot: "Needs the printed maximum off the frame, which the form doesn't ask for."
+    },
+
+    reference: {
+      src: "published", ref: "W3",
+      text: "Typical ranges: poly 42–52 lbs, co-poly 44–54, multi 50–58, gut 52–60."
+    },
+
+    /* Each entry: the DIRECTION is the expert's unless marked otherwise;
+       the lbs figure is the published step unless the expert gave his own. */
+    adjust: [
+      { id:"heavy", when:function(i){return i.weight==="heavy";},       dir:"up",   lbs:[2,3], src:"both",      ref:"W1", why:"Heavier racket: up" },
+      { id:"light", when:function(i){return i.weight==="light";},       dir:"down", lbs:[2,3], src:"both",      ref:"W1", why:"Lighter racket: down" },
+      { id:"stiff", when:function(i){return i.stiffness==="stiff";},    dir:"down", lbs:[2,3], src:"both",      ref:"W1", why:"Stiff frame: down" },
+      { id:"flex",  when:function(i){return i.stiffness==="flexible";}, dir:"up",   lbs:[2,3], src:"both",      ref:"W1", why:"Flexible frame, especially the throat: up" },
+      { id:"flat",  when:function(i){return i.hit==="flat";},           dir:"up",   lbs:[2,3], src:"both",      ref:"W1", why:"Flat hitter: up" },
+      /* RESTORED [W1]. Was dropped in the expert-only pass, which left the app
+         telling people with sore elbows to tighten up. */
+      { id:"arm",   when:function(i){return i.arm==="yes"||i.arm==="sometimes";},
+                                                                        dir:"down", lbs:[2,3], src:"published", ref:"W1", why:"Arm trouble: down, alongside a soft string" },
+      { id:"cold",  when:function(i){return i.climate==="cold";},       dir:"down", lbs:[2,5], src:"both",      ref:"W1", why:"Cold or damp: down 2–5 lbs" },
+      { id:"hot",   when:function(i){return i.climate==="hot";},        dir:"up",   lbs:[2,5], src:"both",      ref:"W1", why:"Hot or high altitude: up 2–5 lbs" },
+      { id:"open",  when:function(i){return i.pattern==="open";},       dir:"up",   lbs:[2,3], src:"expert",    ref:null, why:"Open 16x19: room to go higher", soft:true }
+    ],
+
+    /* Wired, but as a TIE-BREAKER ONLY. Published guidance says lower tension
+       favours power and comfort, higher favours control. It deliberately gets
+       no vote of its own — a stated preference shouldn't outweigh a fact about
+       the racket. It only decides which way to go when the factors that DID
+       fire are split evenly in opposite directions. If the player hasn't said,
+       the app asks rather than choosing for them. */
+    preference: {
+      src: "published", ref: "W1",
+      text: "All else equal, lower tension favours power and comfort; higher tension favours control.",
+      tieOnly: true,
+      ask: "Two things about your game pull the tension evenly in opposite directions. Say which you'd rather have, power or control, and that breaks the tie.",
+      /* With arm trouble present the question isn't asked at all: the control
+         answer can't be acted on, so the tie is held level instead. */
+      armNote: "Not asked when the player has arm trouble — the control answer couldn't be acted on, so the tie holds level.",
+      why: {
+        power:   "power and comfort over control",
+        control: "control over power and comfort"
+      }
+    },
+
+    /* MINE, and neither layer states it. Both layers give per-factor moves and
+       neither says what to do when several fire at once. Summing them stacks to
+       an 11 lb jump, which no stringer would make. So: the factors vote on the
+       DIRECTION, the single largest applicable figure sets the SIZE, and that
+       one change is the only one recommended — the rest are neither added on
+       top nor queued up behind it. */
+    combine: {
+      src: "mine",
+      text: "Biggest applicable adjustment first, and on its own. The factors vote on the direction; the largest single figure sets the size. Adjustments are never summed."
+    },
+
+    /* MINE, and it follows from `combine`. If only one change is made at a
+       time, the player has to live with it long enough to judge it before the
+       next one, or they learn nothing from either. */
+    settle: {
+      src: "mine",
+      text: "Make that one change and play it in for a few sessions before adjusting again. Change two things at once and you won't know which one did it.",
+      others: "That's the biggest single change that applies. The other things pointing the same way are not added on top of it."
+    },
+
+    /* MINE, and the reason is stated. The expert's own cascade puts arm trouble
+       ahead of how you hit, and published guidance says come down for a sore arm.
+       So tension is never allowed to net upward while arm trouble is present —
+       it is held level instead, and the ticket says why. The soft-string line
+       below is a CAVEAT about what changes the feel, NOT permission to tighten. */
+    armOverride: {
+      src: "mine",
+      text: "With arm trouble present, tension is never recommended upward — held level at worst. Tightening the polyester already in the racket is never recommended at all.",
+      caveatPoly: "Not tighter, though — you've got polyester in there now, and with a sore arm this won't tell you to tighten that. Worth knowing for later: what's in the racket changes how a higher tension feels. Multifilament, natural gut, or a stiff poly swapped for a very soft one. That's a caveat, not a reason to go up.",
+      caveat: "Not tighter, though. Worth knowing for later: what's in the racket changes how a higher tension feels on the arm. Multifilament, natural gut, or a stiff poly swapped for a very soft one. That's a caveat, not a reason to go up."
+    },
+
+    /* Still cannot fire — no input drives them. notWired[0] is the one the
+       notes page names. The old third line, "want more power or comfort: down,
+       more control: up", has moved to `preference` above — it now fires, as a
+       tie-breaker. */
+    notWired: [
+      "Powerful frame: up. Control frame: down.",
+      "Slow clay: down 2–5 lbs (published, W1) — the form doesn't offer clay as a surface."
+    ]
+  },
+
+  /* ---- STEP 3: gauge. Direction is the expert's, the millimetres are the
+     published chart [W4]. Restored. ---- */
+  gauge: {
+    /* Thin at the top, thick at the bottom. mm from W4. */
+    ladder: [
+      { g:"18",  mm:"1.06–1.16" },
+      { g:"17",  mm:"1.16–1.24" },
+      { g:"16L", mm:"1.22–1.30" },
+      { g:"16",  mm:"1.26–1.34" },
+      { g:"15L", mm:"1.33–1.41" }
+    ],
+    denseIndex: 1,  /* 17 — "dense 18x20: thinner"  (direction: the expert) */
+    openIndex:  3,  /* 16 — "open 16x19: thicker"   (direction: the expert) */
+    densePhrase: "Thinner than what you're on now",
+    openPhrase:  "Thicker than what you're on now",
+    tail: " Published chart; direction from the expert.",
+
+    /* The expert's gauge rule is driven entirely by the string pattern. If we
+       don't know the pattern we don't get to guess — defaulting to one of them
+       would hand half of all players the opposite of his advice. */
+    unknown: "Can't say yet.",
+    unknownWhy: "The gauge answer depends entirely on whether your racket has 16 or 18 strings running down the face. It's the one thing the expert was absolute about, so guessing it would mean giving half of all players exactly the wrong advice. Count the vertical strings at the widest part of the head and come back.",
+    unknownSnap: "Thicker than what you're on now, because you're snapping strings — that part holds whatever your pattern is.",
+
+    snapWhen: function (i) { return i.breaks === "hours"; },
+    snap: "And one step thicker again, because you're snapping strings.",
+    note: "Thicker means more durable and firmer. It only helps your spin if your swing speed copes with the extra swing weight.",
+    brandNote: "Brands differ — check the mm printed on the packet, not just the gauge number. (published, W4)",
+    hole: null
+  },
+
+  /* ---- Said every time ---- */
+  always: [
+    "Hybrids are a preference, not a requirement. Plenty of players do fine with a full bed. (the expert)",
+    "Natural gut plays differently in different climates, and it's expensive. (the expert)",
+    "Multi breaks fast — the expert gets 45–60 minutes out of it. (the expert)"
+  ],
+  money: "Where the money goes: strings that break too often, like multi, or strings that lose tension fast. Durable strings or pre-stretching help. A poly hybrid and a full poly bed cost about the same. (the expert)",
+  closing: "A starting point, not a setting. Move 2–3 lbs, hit, and go again.",
+
+  /* ---- Collisions. Each one is two rules that point opposite ways in a case
+     nobody resolved. The app reports it and refuses to pick a winner. ---- */
+  conflicts: [
+    {
+      id: "soft-string-vs-breakage",
+      when: function (i, o) {
+        return /multi|gut/i.test(o.rule.mains + " " + o.rule.crosses) && i.breaks !== "rarely";
+      },
+      text: "This puts multi or gut in your racket, and you break strings. The expert also said multi breaks fast — he gets 45–60 minutes out of it. Both of those are his, and he never said which wins when they clash, so it isn't the app's call to make."
+    },
+    {
+      id: "arm-history-vs-tighter",
+      when: function (i, o) {
+        return (i.arm === "yes" || i.arm === "sometimes") && o.tension.armCapped;
+      },
+      text: "Other things about your racket and your game pointed towards a tighter string bed, but you've told it you've had arm trouble, so it's being held level instead of going up. That call is mine rather than the expert's — he gave no tension guidance for arms at all, and published guidance only says come down for a sore arm. If your arm is fine at the moment, the other factors would say go up a couple of pounds."
+    },
+    {
+      id: "breaker-threshold",
+      when: function (i, o) {
+        return i.breaks === "weeks" && o.rule.id !== "breaker";
+      },
+      text: "You break strings every few weeks, but the durability rule only fires for \"within a few hours\", so it didn't apply here. That threshold is the expert's line and he never drew it precisely. If his real line is weeks rather than hours, this recommendation changes completely."
+    }
+  ],
+
+  /* ---- What's still genuinely open. Shortened: the figures that published
+     guidance already answers have been removed from this list. ---- */
+  askExpert: [
+    "You break a string every few weeks. Is that often enough to change what you'd put in, or does it have to be within a couple of hours?",
+    "Where do you disagree with the standard advice? The guides say start mid-range, adjust in 2–3 lb steps, and drop the tension for a sore arm. What do you do differently?",
+    "A flat hitter who breaks strings weekly and can't take stiff poly — what goes in his racket? Your rules point two ways on that one.",
+    "Arm trouble that comes and goes rather than constant — does that change the tension, or only the string?"
+  ]
+};
+
+/* ================================================================
+   ENGINE
+   ================================================================ */
+
+function recommend(i) {
+  var out = { input: i };
+
+  /* --- Step 1: setup --- */
+  var rule = null;
+  for (var r = 0; r < RULES.setup.length; r++) {
+    if (RULES.setup[r].when(i)) { rule = RULES.setup[r]; break; }
+  }
+  out.rule = rule;
+  out.because = rule.because.slice();
+  if (rule.softenWhen && rule.softenWhen(i)) out.because.push(rule.soften);
+  out.alt = rule.alt;
+  if (rule.altWhen && !rule.altWhen(i)) out.alt = null;
+  out.hole = rule.hole || null;
+
+  /* --- Step 2: tension.
+     Factors vote on the direction; the largest single figure sets the size.
+     Never summed — see RULES.tension.combine. --- */
+  var T = RULES.tension, fired = [], upList = [], downList = [];
+
+  for (var a = 0; a < T.adjust.length; a++) {
+    var adj = T.adjust[a];
+    if (!adj.when(i)) continue;
+    fired.push(adj);
+    (adj.dir === "up" ? upList : downList).push(adj);
+  }
+  out.pushes = fired;
+
+  function biggest(list) {
+    var best = null;
+    for (var n = 0; n < list.length; n++) {
+      if (!best || list[n].lbs[1] > best.lbs[1]) best = list[n];
+    }
+    return best;
+  }
+
+  var dir, lbs = null, driver = null, armCapped = false, tieBroken = null, winners = 0;
+  var pref = i.priority || "none";
+
+  if (upList.length > downList.length)      { dir = "higher"; driver = biggest(upList);   winners = upList.length; }
+  else if (downList.length > upList.length) { dir = "lower";  driver = biggest(downList); winners = downList.length; }
+  else if (upList.length === 0)             { dir = "same"; }
+  else {
+    /* A genuine tie: equal numbers pointing opposite ways. Published guidance
+       breaks it on what the player wants. If they haven't said, the app asks
+       rather than picking for them — see RULES.tension.preference. */
+    if (pref === "power")        { dir = "lower";  driver = biggest(downList); winners = downList.length; tieBroken = "power"; }
+    else if (pref === "control") { dir = "higher"; driver = biggest(upList);   winners = upList.length;   tieBroken = "control"; }
+    else if (i.arm === "yes" || i.arm === "sometimes") {
+      /* Split evenly, no preference stated — but with arm trouble the "control"
+         answer couldn't be acted on anyway (see the override below), so there
+         is nothing worth asking. Hold level. */
+      dir = "same"; armCapped = true;
+    }
+    else                         { dir = "ask"; }
+  }
+
+  /* Arm trouble is never allowed to end up as "go tighter" — including when
+     the tie-break above chose control. */
+  if (dir === "higher" && (i.arm === "yes" || i.arm === "sometimes")) {
+    dir = "same"; driver = null; winners = 0; armCapped = true;
+  }
+
+  if (driver) lbs = [driver.lbs[0], driver.lbs[1]];
+
+  out.tension = {
+    dir: dir,
+    ups: upList.length,
+    downs: downList.length,
+    lbs: lbs,
+    driver: driver ? driver.why : null,
+    /* How many other factors pointed the same way and were NOT added on. */
+    others: winners > 1 ? winners - 1 : 0,
+    tieBroken: tieBroken,
+    armCapped: armCapped,
+    /* Which arm caveat to show, if any. Only when something wanted tighter. */
+    armCaveat: armCapped ? (i.current === "poly" ? "poly" : "general") : null
+  };
+
+  /* --- Step 3: gauge --- */
+  var G = RULES.gauge;
+  var known = (i.pattern === "dense" || i.pattern === "open");
+  out.gauge = { known: known, snap: false, why: null, text: G.unknown };
+
+  if (known) {
+    var idx = (i.pattern === "dense") ? G.denseIndex : G.openIndex;
+    var phrase = (i.pattern === "dense") ? G.densePhrase : G.openPhrase;
+    if (G.snapWhen(i)) {
+      out.gauge.snap = true;
+      if (idx < G.ladder.length - 1) idx++;
+    }
+    var rung = G.ladder[idx];
+    out.gauge.gauge = rung.g;
+    out.gauge.mm = rung.mm;
+    out.gauge.text = phrase + " — " + rung.g + " gauge, about " + rung.mm + " mm." + G.tail;
+  } else {
+    out.gauge.why = G.unknownWhy;
+    if (G.snapWhen(i)) { out.gauge.snap = true; out.gauge.text = G.unknownSnap; out.gauge.why = null; }
+  }
+
+  /* --- Rules that couldn't run for want of a detail --- */
+  out.unanswered = [];
+  if (i.weight === "unknown")    out.unanswered.push("Racket weight — the rule is heavier up, lighter down.");
+  if (i.stiffness === "unknown") out.unanswered.push("Frame stiffness — the rule is stiff down, flexible up.");
+  if (!known)                    out.unanswered.push("String pattern — this sets the gauge, and also whether there's room to go tighter.");
+
+  /* --- Collisions --- */
+  out.conflicts = [];
+  for (var c = 0; c < RULES.conflicts.length; c++) {
+    if (RULES.conflicts[c].when(i, out)) out.conflicts.push(RULES.conflicts[c]);
+  }
+
+  return out;
+}
+</script>
+<script>
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+
+/* Small counts read better spelled out, and it sidesteps the numeral entirely. */
+var WORDS = ["", "One", "Two", "Three", "Four", "Five"];
+function count(n){ return WORDS[n] || String(n); }
+
+/* "Shaped poly — 8-sided, for example" becomes a headline and a detail line.
+   Presentational only: nothing is dropped and no wording is invented. */
+function splitString(s) {
+  var p = String(s).split(" — ");
+  return { head: p[0], detail: p.slice(1).join(" — ") };
+}
+
+/* A racket, drawn. Mains run down in gold, crosses run across in green, and
+   the string ends are solved against the head's ellipse so they land on the
+   frame instead of being clipped. The count follows the player's own pattern
+   where they gave one; where they didn't, the card says the pattern is generic. */
+function racket(mainsN, crossN) {
+  var cx = 50, cy = 58, rx = 34.5, ry = 47.5, k, t, dx, dy, m = "", c = "";
+  for (k = 0; k < mainsN; k++) {
+    t  = (k + 1) / (mainsN + 1);
+    dx = (t * 2 - 1) * rx * 0.93;
+    dy = ry * Math.sqrt(Math.max(0, 1 - (dx / rx) * (dx / rx)));
+    m += '<line x1="' + (cx + dx).toFixed(1) + '" y1="' + (cy - dy).toFixed(1) +
+         '" x2="' + (cx + dx).toFixed(1) + '" y2="' + (cy + dy).toFixed(1) + '"/>';
+  }
+  for (k = 0; k < crossN; k++) {
+    t  = (k + 1) / (crossN + 1);
+    dy = (t * 2 - 1) * ry * 0.93;
+    dx = rx * Math.sqrt(Math.max(0, 1 - (dy / ry) * (dy / ry)));
+    c += '<line x1="' + (cx - dx).toFixed(1) + '" y1="' + (cy + dy).toFixed(1) +
+         '" x2="' + (cx + dx).toFixed(1) + '" y2="' + (cy + dy).toFixed(1) + '"/>';
+  }
+  return '<svg class="rsvg" viewBox="0 0 100 200" role="img" ' +
+           'aria-label="A racket with the mains picked out in gold and the crosses in green">' +
+         '<ellipse cx="50" cy="58" rx="37" ry="50" fill="#fffdf7"/>' +
+         '<g stroke="#0d4a2a" stroke-width="1.1" stroke-linecap="round">' + c + '</g>' +
+         '<g stroke="#a8873f" stroke-width="1.5" stroke-linecap="round">' + m + '</g>' +
+         '<ellipse cx="50" cy="58" rx="37" ry="50" fill="none" stroke="#06341c" stroke-width="5"/>' +
+         '<path d="M28.8 99 L42 141 M71.2 99 L58 141" fill="none" stroke="#06341c" stroke-width="5" stroke-linecap="round"/>' +
+         '<rect x="41.5" y="137" width="17" height="51" rx="3.5" fill="#06341c"/>' +
+         '<g stroke="#f3eddd" stroke-width=".9" opacity=".34" stroke-linecap="round">' +
+           '<path d="M42 150 L58 145 M42 161 L58 156 M42 172 L58 167 M42 183 L58 178"/></g>' +
+         '<rect x="38.5" y="183" width="23" height="9.5" rx="2.5" fill="#06341c"/>' +
+         '</svg>';
+}
+
+/* Up for tighter, down for looser. Drawn rather than typed, so it can't fall
+   back to a glyph the club faces don't carry. */
+function caret(dir) {
+  return '<svg class="car' + (dir === "lower" ? " dn" : "") + '" viewBox="0 0 12 12" aria-hidden="true">' +
+         '<path d="M6 1.2 L11.2 9.6 L0.8 9.6 Z" fill="#8a6420"/></svg>';
+}
+
+/* Which layer the winning tension figure came from. Looked up off the rule that
+   produced it, so the card can never claim the wrong provenance. */
+function driverProv(why) {
+  for (var a = 0; a < RULES.tension.adjust.length; a++) {
+    if (RULES.tension.adjust[a].why !== why) continue;
+    var s = RULES.tension.adjust[a].src;
+    if (s === "expert")    return "The expert's own rule.";
+    if (s === "published") return "Published guidance, not the expert's.";
+    if (s === "both")      return "Direction from the expert, figure from published guidance.";
+    return null;
+  }
+  return null;
+}
+
+function flag(label, body, warn) {
+  return '<div class="flag' + (warn ? " warn" : "") + '"><b>' + esc(label) + '</b>' + body + '</div>';
+}
+
+document.getElementById("f").addEventListener("submit", function (e) {
+  e.preventDefault();
+
+  /* The rules only know topspin, flat and mixed. "Slice" is a word real players
+     use and the expert never addressed it, so it maps to flat and the ticket
+     says that the mapping isn't his. */
+  var stroke = document.getElementById("stroke").value;
+  var i = {
+    hit:            stroke === "slice" ? "flat" : stroke,
+    arm:            document.getElementById("arm").value,
+    breaks:         document.getElementById("breaks").value,
+    weight:         document.getElementById("weight").value,
+    stiffness:      document.getElementById("stiffness").value,
+    pattern:        document.getElementById("pattern").value,
+    current:        document.getElementById("current").value,
+    currentTension: document.getElementById("curTension").value.trim(),
+    climate:        document.getElementById("climate").value,
+    priority:       document.getElementById("priority").value
+  };
+
+  var o = recommend(i);
+  var usual = i.currentTension ? i.currentTension : "your usual";
+  var h = "";
+
+  /* ---- 1. the setup, drawn ---- */
+  var mn = splitString(o.rule.mains), cr = splitString(o.rule.crosses);
+  var known = (i.pattern === "dense" || i.pattern === "open");
+
+  h += '<div class="rcard"><div class="rgrid">';
+  h += racket(i.pattern === "dense" ? 18 : 16, i.pattern === "dense" ? 20 : 19);
+  h += '<div class="rlabels">';
+  h += '<div class="srow"><span class="sw m"><i></i></span><div>' +
+         '<span class="skind">Mains</span>' +
+         '<span class="sname">' + esc(mn.head) + '</span>' +
+         (mn.detail ? '<span class="sdetail">' + esc(mn.detail) + '</span>' : '') +
+       '</div></div>';
+  h += '<div class="srow"><span class="sw c"><i></i></span><div>' +
+         '<span class="skind">Crosses</span>' +
+         '<span class="sname">' + esc(cr.head) + '</span>' +
+         (cr.detail ? '<span class="sdetail">' + esc(cr.detail) + '</span>' : '') +
+       '</div></div>';
+  h += '</div></div>';
+  if (!known) {
+    h += '<p class="rnote">The racket is drawn with a generic pattern. You haven\'t said ' +
+         'whether yours has sixteen or eighteen strings down the face &mdash; which is also ' +
+         'why the gauge is still open.</p>';
+  }
+  h += '</div>';
+
+  /* ---- 2. the two callouts. Every figure here is the engine's. ---- */
+  var tval, tsub, tprov = null;
+  if (o.tension.dir === "same") {
+    tval = "Hold";
+    tsub = "Stay at " + usual + ".";
+    if (o.tension.armCapped) tprov = "Held level rather than raised. That call is mine, not the expert's.";
+  } else if (o.tension.dir === "ask") {
+    tval = "Your call";
+    tsub = "Your answers pull evenly both ways.";
+  } else if (o.tension.lbs) {
+    tval = o.tension.lbs[0] + "–" + o.tension.lbs[1] + " lbs" + caret(o.tension.dir);
+    tsub = o.tension.dir + " than " + usual + ".";
+    tprov = driverProv(o.tension.driver);
+  } else {
+    tval = o.tension.dir.charAt(0).toUpperCase() + o.tension.dir.slice(1) + caret(o.tension.dir);
+    tsub = "Than " + usual + ". The expert gave the direction but never the figure.";
+  }
+
+  var gval, gsub, gprov = null;
+  if (o.gauge.known) {
+    gval = o.gauge.gauge + " gauge";
+    gsub = "About " + o.gauge.mm + " mm. " +
+           (i.pattern === "dense" ? RULES.gauge.densePhrase : RULES.gauge.openPhrase) + ".";
+    gprov = "Published chart; direction from the expert.";
+  } else if (o.gauge.snap) {
+    gval = "Thicker";
+    gsub = "Than what you're on now, because you're snapping strings. The number itself still needs your string pattern.";
+  } else {
+    gval = "Not yet";
+    gsub = "It hangs entirely on whether your racket has sixteen or eighteen strings down the face. Count them and come back.";
+  }
+
+  h += '<div class="tiles">';
+  h += '<div class="tile"><p class="tlbl">Tension</p><p class="tval">' + tval + '</p>' +
+       '<p class="tsub">' + esc(tsub) + '</p>' +
+       (tprov ? '<p class="tprov">' + esc(tprov) + '</p>' : '') + '</div>';
+  h += '<div class="tile"><p class="tlbl">Gauge</p><p class="tval">' + esc(gval) + '</p>' +
+       '<p class="tsub">' + esc(gsub) + '</p>' +
+       (gprov ? '<p class="tprov">' + esc(gprov) + '</p>' : '') + '</div>';
+  h += '</div>';
+
+  /* One change at a time, and give it time. Stays on screen: it's what they do
+     next. The reason the others aren't stacked on top is explanation, so it
+     lives under "Why this setup?" rather than lengthening this. */
+  if (o.tension.dir === "higher" || o.tension.dir === "lower") {
+    h += '<p class="settleline">' + esc(RULES.tension.settle.text) + '</p>';
+  }
+
+  /* ---- 3. flags. Never folded away: a warning or an open question. ---- */
+  if (o.tension.dir === "ask") {
+    h += flag("Still to answer",
+              esc(RULES.tension.preference.ask) + ' ' + esc(RULES.tension.preference.text) +
+              ' (Published guidance, not the expert\'s.)');
+  }
+  if (o.tension.armCaveat) {
+    h += flag("Your arm",
+              esc(o.tension.armCaveat === "poly" ? RULES.tension.armOverride.caveatPoly
+                                                 : RULES.tension.armOverride.caveat),
+              true);
+  }
+  /* The arm clash says the same thing as the warning above it, so when that
+     warning is already showing we take the next clash instead of printing the
+     point twice. Nothing is suppressed that isn't already on screen. */
+  var clash = null;
+  for (var k = 0; k < o.conflicts.length; k++) {
+    if (o.tension.armCaveat && o.conflicts[k].id === "arm-history-vs-tighter") continue;
+    clash = o.conflicts[k]; break;
+  }
+  if (clash) {
+    h += flag("Two rules disagree",
+              'Take this one lightly. ' + esc(clash.text.split(". ")[0]) + '.');
+  }
+  if (o.unanswered.length) {
+    var ul = '';
+    for (var u = 0; u < o.unanswered.length; u++) ul += '<li>' + esc(o.unanswered[u]) + '</li>';
+    h += flag("Not everything ran",
+              count(o.unanswered.length) + ' of the expert\'s rules needed something about your ' +
+              'racket you didn\'t have. Nothing was guessed in their place.<ul>' + ul + '</ul>');
+  }
+
+  /* ---- 4. the reasoning and the sources, a tap away ---- */
+  h += '<details class="whybox"><summary>Why this setup?</summary><div class="whybody">';
+  h += '<p class="wsent">' + esc(o.rule.why1) + '</p>';
+
+  h += '<p class="wlbl">The reasoning</p><ul class="wlist">';
+  for (var b = 0; b < o.because.length; b++) h += '<li>' + esc(o.because[b]) + '</li>';
+  h += '</ul>';
+
+  if (o.alt || o.tension.others || o.tension.tieBroken || stroke === "slice") {
+    h += '<p class="wlbl">Worth knowing</p>';
+    if (o.alt) h += '<p class="wp"><b>Another way to go.</b> ' + esc(o.alt) + '</p>';
+    if (o.tension.others) {
+      h += '<p class="wp"><b>Only one change, not all of them.</b> ' +
+           esc(RULES.tension.settle.others) + '</p>';
+    }
+    if (o.tension.tieBroken) {
+      h += '<p class="wp"><b>The tension was a tie.</b> Your answers pulled it evenly both ways, so it went on ' +
+           'what you said you want: ' + esc(RULES.tension.preference.why[o.tension.tieBroken]) +
+           '. That tie-break is published guidance, not the expert\'s.</p>';
+    }
+    if (stroke === "slice") {
+      h += '<p class="wp"><b>Slice isn\'t one of his categories.</b> The expert only ever talked about ' +
+           'topspin and flat, so slice is being treated as flat hitting. That mapping is mine, not his.</p>';
+    }
+  }
+
+  h += '<p class="wlbl">Sources</p><ul class="srcs">';
+  h += '<li>' + esc(SOURCES.expert) + ', interviewed. Everything about what goes in the racket is his.</li>';
+  var keys = ["W1", "W2", "W3", "W4"];
+  for (var s = 0; s < keys.length; s++) {
+    var url = SOURCES[keys[s]];
+    if (!url) continue;
+    h += '<li><a href="' + esc(url) + '" target="_blank" rel="noopener">' +
+         esc(url.replace(/^https?:\/\/(www\.)?/, "").split("/")[0]) + '</a></li>';
+  }
+  h += '</ul><p class="wp" style="margin-top:11px">The tension figures and the gauge chart come from those ' +
+       'guides. What goes in the racket does not.</p>';
+  h += '</div></details>';
+
+  var out = document.getElementById("out");
+  out.innerHTML = h;
+  out.style.display = "block";
+  /* put the ticket straight in front of them */
+  if (out.scrollIntoView) out.scrollIntoView({ behavior: "smooth", block: "start" });
+});
+</script>
+</body>
+</html>
